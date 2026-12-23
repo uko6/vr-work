@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>3Dモグラたたき</title>
+  <!-- A-Frame（Webで3D/VRを作るライブラリ）を読み込む -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    /* 左下の「出典」ボタンの見た目（PC・スマホ用） */
+    #credit-btn {
+      position: fixed; left: 12px; bottom: 12px; z-index: 10;
+      padding: 8px 16px; border: none; border-radius: 8px;
+      background: #3E2723; color: #FFFFFF; font: 16px sans-serif; cursor: pointer;
+    }
+    /* 出典ボタンを押したときに出る一覧パネルの見た目 */
+    #credit-panel {
+      position: fixed; left: 12px; bottom: 60px; z-index: 10; display: none;
+      max-width: 440px; padding: 12px 18px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.95); color: #3E2723; font: 14px/1.6 sans-serif;
+    }
+    /* openクラスが付いたときだけパネルを表示する */
+    #credit-panel.open { display: block; }
+    #credit-panel h2 { margin: 0 0 6px; font-size: 16px; }
+    #credit-panel ul { margin: 0; padding-left: 1.2em; }
+  </style>
+</head>
+<body>
+  <!--
+    ===== 作品情報と出典（クレジット）=====
+    作品名 ：3Dモグラたたき
+    作者  ：uko6
+
+    【使った素材】
+    1. A-Frame 1.6.0 ／ https://aframe.io/ ／ MIT（CDN から読み込み）
+    ※外部の画像・音声・3Dモデル素材は未使用（基本図形で制作）
+
+    【生成 AI】
+    ゲームを動かす JavaScript の部分の作成に生成 AI を活用し、自分で動作確認・調整
+  -->
+  <!-- 出典ボタンと一覧パネル（HTML） -->
+  <button id="credit-btn">出典</button>
+  <div id="credit-panel">
+    <h2>出典（クレジット）</h2>
+    <ul>
+      <li>フレームワーク：<a href="https://aframe.io/">A-Frame 1.6.0</a>（MIT）</li>
+      <li>素材：外部の画像・音声・3Dモデル素材は未使用（A-Frameの基本図形で制作）</li>
+      <li>生成 AI：ゲームを動かす JavaScript の部分の作成に活用し、自分で動作確認・調整</li>
+    </ul>
+  </div>
+
+  <!-- 3D空間全体（背景は青空、マウス・タップで .clickable な物を押せる設定） -->
+  <a-scene background="color: #B3E5FC" cursor="rayOrigin: mouse" raycaster="objects: .clickable">
+
+    <!-- プレイヤー（視点とVRコントローラー） -->
+    <a-entity id="player" position="0 0 1.8">
+      <!-- カメラ：WASD移動はオフにして、見回し（視点回転）だけ許可 -->
+      <a-camera position="0 1.75 0" rotation="-10 0 0" wasd-controls="enabled: false"></a-camera>
+      <!-- QuestなどVR用の右手レーザー -->
+      <a-entity laser-controls="hand: right" raycaster="objects: .clickable"></a-entity>
+    </a-entity>
+
+    <!-- 外の地面（緑の芝生） -->
+    <a-plane position="0 0 0" rotation="-90 0 0" width="30" height="30" color="#558B2F"></a-plane>
+
+    <!-- 部屋（床・奥の壁・左右の壁・天井） -->
+    <a-plane position="0 0.01 -2.85" rotation="-90 0 0" width="6.2" height="4.5" color="#6D4C41"></a-plane>
+    <a-box position="0 1.75 -5.1" width="6.4" height="3.5" depth="0.2" color="#A1887F"></a-box>
+    <a-box position="-3.1 1.75 -2.85" width="0.2" height="3.5" depth="4.7" color="#A1887F"></a-box>
+    <a-box position="3.1 1.75 -2.85" width="0.2" height="3.5" depth="4.7" color="#A1887F"></a-box>
+    <a-box position="0 3.5 -2.85" width="6.4" height="0.2" depth="4.7" color="#4E342E"></a-box>
+
+    <!-- 入り口側の壁 -->
+    <a-box position="-2.35 1.75 -0.6" width="1.7" height="3.5" depth="0.2" color="#A1887F"></a-box>
+    <a-box position="2.35 1.75 -0.6" width="1.7" height="3.5" depth="0.2" color="#A1887F"></a-box>
+    <a-box position="0 2.85 -0.6" width="3.0" height="1.3" depth="0.2" color="#A1887F"></a-box>
+
+    <!-- 扉の枠（左右の柱と上の梁） -->
+    <a-box position="-1.55 1.1 -0.6" width="0.14" height="2.25" depth="0.26" color="#3E2723"></a-box>
+    <a-box position="1.55 1.1 -0.6" width="0.14" height="2.25" depth="0.26" color="#3E2723"></a-box>
+    <a-box position="0 2.25 -0.6" width="3.24" height="0.14" depth="0.26" color="#3E2723"></a-box>
+
+    <!-- 左右の壁にあるレアモグラ専用の穴（計2穴） -->
+    <a-entity position="-3.0 1.4 -1.8" rotation="0 0 -90">
+      <a-cylinder position="0 0.01 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole wall-mole" data-side="left" data-up="0.25" data-hide="-0.3" position="0 -0.3 0" radius="0.22" height="0.5" color="#FFD700"></a-cylinder>
+    </a-entity>
+    <a-entity position="3.0 1.4 -1.8" rotation="0 0 90">
+      <a-cylinder position="0 0.01 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole wall-mole" data-side="right" data-up="0.25" data-hide="-0.3" position="0 -0.3 0" radius="0.22" height="0.5" color="#FFD700"></a-cylinder>
+    </a-entity>
+
+    <!-- スコア＆残り時間ボード＋壁モグラ出現時の矢印サイン -->
+    <a-box position="0 2.4 -4.1" width="3.0" height="0.7" depth="0.1" color="#3E2723"></a-box>
+    <a-text id="score-text" value="SCORE: 0" position="-1.25 2.4 -4.04" color="#FFFFFF" width="4.5"></a-text>
+    <a-text id="time-text" value="TIME: 30" position="0.3 2.4 -4.04" color="#FFEB3B" width="4.5"></a-text>
+    <a-text id="alert-left" value="<<<" position="-1.95 2.4 -4.04" color="#FFEB3B" align="center" width="7" visible="false"></a-text>
+    <a-text id="alert-right" value=">>>" position="1.95 2.4 -4.04" color="#FFEB3B" align="center" width="7" visible="false"></a-text>
+
+    <!-- 2段カーブ型のモグラたたき台（計9穴） -->
+    <!-- 手前中央の台（3穴） -->
+    <a-entity position="0 0 -2.8">
+      <a-box position="0 0.45 0" width="2.8" height="0.9" depth="0.9" color="#8D6E63"></a-box>
+      <a-cylinder position="-0.9 0.91 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="0.9" position="-0.9 0.55 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+      <a-cylinder position="0 0.91 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="0.9" position="0 0.55 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+      <a-cylinder position="0.9 0.91 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="0.9" position="0.9 0.55 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+    </a-entity>
+    <!-- 手前左カーブの台（1穴） -->
+    <a-entity position="-1.95 0 -2.15" rotation="0 55 0">
+      <a-box position="0 0.45 0" width="1.1" height="0.9" depth="0.9" color="#8D6E63"></a-box>
+      <a-cylinder position="0 0.91 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="0.9" position="0 0.55 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+    </a-entity>
+    <!-- 手前右カーブの台（1穴） -->
+    <a-entity position="1.95 0 -2.15" rotation="0 -55 0">
+      <a-box position="0 0.45 0" width="1.1" height="0.9" depth="0.9" color="#8D6E63"></a-box>
+      <a-cylinder position="0 0.91 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="0.9" position="0 0.55 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+    </a-entity>
+    <!-- 奥の高めの台（4穴） -->
+    <a-entity position="0 0 -3.85">
+      <a-box position="0 0.65 0" width="4.0" height="1.3" depth="0.9" color="#795548"></a-box>
+      <a-cylinder position="-1.35 1.31 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="1.3" position="-1.35 0.95 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+      <a-cylinder position="-0.45 1.31 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="1.3" position="-0.45 0.95 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+      <a-cylinder position="0.45 1.31 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="1.3" position="0.45 0.95 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+      <a-cylinder position="1.35 1.31 0" radius="0.3" height="0.02" color="#212121"></a-cylinder>
+      <a-cylinder class="clickable mole" data-y="1.3" position="1.35 0.95 0" radius="0.22" height="0.5" color="#D7CCC8"></a-cylinder>
+    </a-entity>
+
+    <!-- 入り口の観音開き扉（クリックするとゲーム開始） -->
+    <a-entity id="left-door" position="-1.5 0 -0.6">
+      <a-box class="clickable door" position="0.75 1.1 0" width="1.48" height="2.2" depth="0.1" color="#2E7D32">
+        <a-text id="msg-left" value="CLICK" position="0 0.1 0.06" align="center" color="#FFFFFF" width="4"></a-text>
+      </a-box>
+    </a-entity>
+    <a-entity id="right-door" position="1.5 0 -0.6">
+      <a-box class="clickable door" position="-0.75 1.1 0" width="1.48" height="2.2" depth="0.1" color="#2E7D32">
+        <a-text id="msg-right" value="START" position="0 0.1 0.06" align="center" color="#FFFFFF" width="4"></a-text>
+      </a-box>
+    </a-entity>
+  </a-scene>
+
+  <!-- ゲームの動きを管理するJavaScript -->
+  <script>
+    // スコア・残り時間・プレイ中フラグ・タイマー
+    let score = 0, timeLeft = 30, isPlaying = false, timer = null;
+
+    // HTML内の各パーツを取得
+    const moles = document.querySelectorAll('.mole');
+    const scoreText = document.querySelector('#score-text');
+    const timeText = document.querySelector('#time-text');
+    const player = document.querySelector('#player');
+    const leftDoor = document.querySelector('#left-door');
+    const rightDoor = document.querySelector('#right-door');
+    const alertLeft = document.querySelector('#alert-left');
+    const alertRight = document.querySelector('#alert-right');
+    const NORMAL_COLOR = '#D7CCC8';
+
+    // 1. 扉をクリックしたらゲーム開始（扉を開いて部屋の中へ移動）
+    document.querySelectorAll('.door').forEach(door => {
+      door.addEventListener('click', () => {
+        if (isPlaying) return;
+        isPlaying = true; score = 0; timeLeft = 30;
+        scoreText.setAttribute('value', `SCORE: ${score}`);
+        timeText.setAttribute('value', `TIME: ${timeLeft}`);
+        leftDoor.setAttribute('animation', 'property: rotation; to: 0 -100 0; dur: 1000');
+        rightDoor.setAttribute('animation', 'property: rotation; to: 0 100 0; dur: 1000');
+        setTimeout(() => { player.setAttribute('animation', 'property: position; to: 0 0 -1.4; dur: 1200'); }, 800);
+        setTimeout(() => {
+          timer = setInterval(() => {
+            timeLeft--;
+            timeText.setAttribute('value', `TIME: ${timeLeft}`);
+            if (timeLeft <= 0) endGame();
+          }, 1000);
+          popLoop();
+        }, 2100);
+      });
+    });
+
+    // 2. モグラをクリックしたら加点（レア500点・通常100点）して引っ込める
+    moles.forEach(mole => {
+      mole.addEventListener('click', () => {
+        if (!isPlaying || mole.dataset.up !== 'true') return;
+        score += (mole.dataset.rare === 'true') ? 500 : 100;
+        scoreText.setAttribute('value', `SCORE: ${score}`);
+        hideMole(mole);
+      });
+    });
+
+    // 3. 0.7秒ごとにランダムなモグラを穴から出す
+    function popLoop() {
+      if (!isPlaying) return;
+      const mole = moles[Math.floor(Math.random() * moles.length)];
+      if (mole.dataset.up !== 'true') {
+        const isWall = mole.classList.contains('wall-mole');
+        const isRare = isWall ? true : (Math.random() < 0.25); // 壁モグラは必ずレア
+        mole.dataset.up = 'true'; mole.dataset.rare = isRare;
+        mole.setAttribute('color', isRare ? '#FFD700' : NORMAL_COLOR);
+        // 壁モグラが出たら矢印サインを表示
+        if (mole.dataset.side === 'left') alertLeft.setAttribute('visible', true);
+        if (mole.dataset.side === 'right') alertRight.setAttribute('visible', true);
+        const p = mole.getAttribute('position');
+        const targetY = isWall ? parseFloat(mole.dataset.up) : parseFloat(mole.dataset.y) + 0.2;
+        mole.setAttribute('animation', `property: position; to: ${p.x} ${targetY} ${p.z}; dur: 250`);
+        // 一定時間たったら自動で引っ込める
+        setTimeout(() => hideMole(mole), isWall ? 2000 : (isRare ? 1200 : 1500));
+      }
+      setTimeout(popLoop, 700);
+    }
+
+    // 4. モグラを穴に引っ込めて、壁の矢印サインも消す
+    function hideMole(mole) {
+      mole.dataset.up = 'false';
+      if (mole.dataset.side === 'left') alertLeft.setAttribute('visible', false);
+      if (mole.dataset.side === 'right') alertRight.setAttribute('visible', false);
+      const isWall = mole.classList.contains('wall-mole');
+      const p = mole.getAttribute('position');
+      const hideY = isWall ? parseFloat(mole.dataset.hide) : parseFloat(mole.dataset.y) - 0.35;
+      mole.setAttribute('animation', `property: position; to: ${p.x} ${hideY} ${p.z}; dur: 200`);
+    }
+
+    // 5. 終了処理（外へ戻って扉を閉め、リトライ表示にする）
+    function endGame() {
+      isPlaying = false; clearInterval(timer);
+      moles.forEach(m => hideMole(m));
+      alertLeft.setAttribute('visible', false); alertRight.setAttribute('visible', false);
+      player.setAttribute('animation', 'property: position; to: 0 0 1.8; dur: 1000');
+      setTimeout(() => {
+        leftDoor.setAttribute('animation', 'property: rotation; to: 0 0 0; dur: 800');
+        rightDoor.setAttribute('animation', 'property: rotation; to: 0 0 0; dur: 800');
+        document.querySelector('#msg-left').setAttribute('value', 'TIME UP!');
+        document.querySelector('#msg-right').setAttribute('value', 'RETRY?');
+      }, 1000);
+    }
+
+    // 6. 左下の「出典」ボタンで一覧を開閉する
+    const btn = document.querySelector('#credit-btn');
+    const panel = document.querySelector('#credit-panel');
+    btn.addEventListener('click', function () {
+      panel.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
